@@ -1,0 +1,26 @@
+import ApiError from "../utils/ApiError.js";
+
+const authorizeRoles = (...allowedRoles) => {
+  return (req, res, next) => {
+    // Check whether the user is authenticated
+    if (!req.user) {
+      return next(
+        new ApiError(401, "Authentication required. Please log in.")
+      );
+    }
+
+    // Check whether the user's role is permitted
+    if (!allowedRoles.includes(req.user.role)) {
+      return next(
+        new ApiError(
+          403,
+          "You do not have permission to perform this action."
+        )
+      );
+    }
+
+    next();
+  };
+};
+
+export default authorizeRoles;

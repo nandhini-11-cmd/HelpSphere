@@ -1,0 +1,457 @@
+
+/* =====================================
+   TECHNICIAN ASSIGNED TICKETS
+===================================== */
+
+.assigned-tickets-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Heading */
+
+.assigned-tickets-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 25px 27px;
+  background: linear-gradient(120deg, #eff6ff, #f8fbff);
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+}
+
+.assigned-tickets-eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.assigned-tickets-heading h1 {
+  margin: 0 0 7px;
+  color: #1e293b;
+  font-size: 25px;
+}
+
+.assigned-tickets-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.assigned-tickets-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 11px 16px;
+  color: #fff;
+  background: #2563eb;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assigned-tickets-refresh:hover {
+  background: #1d4ed8;
+}
+
+/* Summary */
+
+.assigned-tickets-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.assigned-tickets-summary > div {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: center;
+  column-gap: 12px;
+  padding: 17px 19px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+}
+
+.assigned-tickets-summary svg {
+  grid-row: span 2;
+  color: #2563eb;
+}
+
+.assigned-tickets-summary span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.assigned-tickets-summary strong {
+  margin-top: 4px;
+  color: #1e293b;
+  font-size: 22px;
+}
+
+/* Filters */
+
+.assigned-tickets-filter-panel,
+.assigned-tickets-table-panel {
+  padding: 21px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+.assigned-tickets-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.assigned-tickets-filter-header > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.assigned-tickets-filter-header svg {
+  color: #2563eb;
+}
+
+.assigned-tickets-filter-header h2 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 15px;
+}
+
+.assigned-tickets-filter-header button {
+  padding: 5px 8px;
+  color: #2563eb;
+  background: transparent;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assigned-tickets-filter-header button:hover {
+  text-decoration: underline;
+}
+
+.assigned-tickets-filter-controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.assigned-tickets-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.assigned-tickets-search:focus-within {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.assigned-tickets-search svg {
+  flex-shrink: 0;
+  color: #94a3b8;
+}
+
+.assigned-tickets-search input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  color: #334155;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.assigned-tickets-search input::placeholder {
+  color: #94a3b8;
+}
+
+.assigned-tickets-filter-controls select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 11px;
+  color: #475569;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.assigned-tickets-filter-controls select:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+/* Table */
+
+.assigned-tickets-table-heading {
+  margin-bottom: 17px;
+}
+
+.assigned-tickets-table-heading h2 {
+  margin: 0 0 5px;
+  color: #1e293b;
+  font-size: 16px;
+}
+
+.assigned-tickets-table-heading p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.assigned-tickets-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.assigned-tickets-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.assigned-tickets-table thead {
+  background: #f8fafc;
+}
+
+.assigned-tickets-table th {
+  padding: 13px 11px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.assigned-tickets-table td {
+  padding: 14px 11px;
+  color: #475569;
+  font-size: 12px;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+.assigned-tickets-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.assigned-tickets-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.assigned-tickets-number {
+  color: #2563eb !important;
+  font-weight: 600;
+}
+
+.assigned-tickets-title {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* SLA indicators */
+
+.assigned-tickets-overdue,
+.assigned-tickets-on-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.assigned-tickets-overdue {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.assigned-tickets-on-track {
+  color: #15803d;
+  background: #f0fdf4;
+}
+
+/* Empty state */
+
+.assigned-tickets-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.assigned-tickets-empty h3 {
+  margin: 12px 0 5px;
+  color: #334155;
+  font-size: 15px;
+}
+
+.assigned-tickets-empty p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Loading and error */
+
+.assigned-tickets-loading,
+.assigned-tickets-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 13px;
+  text-align: center;
+}
+
+.assigned-tickets-loading {
+  color: #64748b;
+}
+
+.assigned-tickets-loading p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.assigned-tickets-spinner {
+  width: 33px;
+  height: 33px;
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: assigned-tickets-spin 0.8s linear infinite;
+}
+
+@keyframes assigned-tickets-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.assigned-tickets-error {
+  color: #dc2626;
+}
+
+.assigned-tickets-error h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 17px;
+}
+
+.assigned-tickets-error p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.assigned-tickets-error button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  color: #fff;
+  background: #2563eb;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Responsive */
+
+@media (max-width: 1050px) {
+  .assigned-tickets-filter-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .assigned-tickets-search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .assigned-tickets-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 21px;
+  }
+
+  .assigned-tickets-refresh {
+    width: 100%;
+  }
+
+  .assigned-tickets-filter-panel,
+  .assigned-tickets-table-panel {
+    padding: 16px;
+  }
+
+  .assigned-tickets-filter-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .assigned-tickets-search {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .assigned-tickets-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .assigned-tickets-heading h1 {
+    font-size: 21px;
+  }
+}
+.assigned-tickets-link {
+  padding: 0;
+  background: transparent;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.assigned-tickets-link:hover {
+  text-decoration: underline;
+}
