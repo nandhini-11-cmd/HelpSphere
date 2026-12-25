@@ -294,14 +294,6 @@ Important scenarios include:
 - Ticket closure and reopening.
 - Invalid input and unauthorized requests.
 
-Backend automated test files are organized under the `server/tests` directory.
-
-
-
-**GitHub Repository:** [https://github.com/nandhini-11-cmd/HelpSphere]
-
-
-
 ## 10. AI-Assisted Development – Code0
 
 Code0 was used during the assessment activities to assist with understanding, reviewing and validating the HelpSphere application.
