@@ -11,15 +11,17 @@ import {
   AlertCircle,
   Plus,
   X,
+  RotateCcw,
 } from "lucide-react";
 
 import ticketService from "../../services/ticketService";
 import { useToast } from "../../context/ToastContext";
+import ReopenTicketModal from "../../components/common/ReopenTicketModal";
 
 import "./employee.css";
 
 function MyTickets() {
-  const { error } = useToast();
+  const { success, error } = useToast();
 
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,6 +30,8 @@ function MyTickets() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
+  const [reopenTicket, setReopenTicket] = useState(null);
+  const [reopenLoading, setReopenLoading] = useState(false);
 
   const fetchTickets = async () => {
     try {
@@ -50,7 +54,9 @@ function MyTickets() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchTickets();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Normalize status values for filtering and styling.
@@ -124,6 +130,49 @@ function MyTickets() {
     setSearchTerm("");
     setStatusFilter("all");
     setPriorityFilter("all");
+  };
+
+  const handleReopenTicket = async (reason) => {
+    if (!reopenTicket) return;
+
+    try {
+      setReopenLoading(true);
+
+      const response = await ticketService.reopenTicket(
+        reopenTicket._id,
+        reason
+      );
+
+      const reopenedTicket = response?.data?.ticket;
+
+      if (reopenedTicket) {
+        setTickets((currentTickets) =>
+          currentTickets.map((ticket) =>
+            ticket._id === reopenedTicket._id
+              ? {
+                  ...ticket,
+                  status: reopenedTicket.status,
+                  reopenedAt: reopenedTicket.reopenedAt,
+                  closedAt: null,
+                  resolutionNotes: null,
+                }
+              : ticket
+          )
+        );
+      }
+
+      setReopenTicket(null);
+      success("Ticket reopened successfully.");
+
+      await fetchTickets();
+    } catch (err) {
+      error(
+        err.response?.data?.message ||
+          "Unable to reopen ticket."
+      );
+    } finally {
+      setReopenLoading(false);
+    }
   };
 
   const hasActiveFilters =
@@ -307,14 +356,27 @@ function MyTickets() {
                     <td>{formatDate(ticket.createdAt)}</td>
 
                     <td>
-                      <Link
-                        to={`/employee/tickets/${ticket._id}`}
-                        className="my-tickets-view-button"
-                        aria-label={`View ticket ${ticket.ticketNumber || ""}`}
-                      >
-                        <Eye size={16} />
-                        View
-                      </Link>
+                      <div className="my-tickets-actions">
+                        <Link
+                          to={`/employee/tickets/${ticket._id}`}
+                          className="my-tickets-view-button"
+                          aria-label={`View ticket ${ticket.ticketNumber || ""}`}
+                        >
+                          <Eye size={16} />
+                          View
+                        </Link>
+
+                        {ticket.status === "closed" && (
+                          <button
+                            type="button"
+                            className="my-tickets-reopen-button"
+                            onClick={() => setReopenTicket(ticket)}
+                          >
+                            <RotateCcw size={15} />
+                            Reopen
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -357,6 +419,14 @@ function MyTickets() {
           </div>
         )}
       </section>
+
+      <ReopenTicketModal
+        ticket={reopenTicket}
+        open={Boolean(reopenTicket)}
+        loading={reopenLoading}
+        onClose={() => setReopenTicket(null)}
+        onConfirm={handleReopenTicket}
+      />
     </div>
   );
 }

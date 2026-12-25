@@ -7,7 +7,7 @@ import { createActivity } from "./activityService.js";
 // Create category
 const createCategory = async (categoryData, adminId) => {
   try {
-    const { name, description } = categoryData;
+    const { name, description, isActive = true } = categoryData;
 
     const existingCategory = await Category.findOne({
       name: name.toLowerCase()
@@ -20,6 +20,7 @@ const createCategory = async (categoryData, adminId) => {
     const category = await Category.create({
       name,
       description,
+      isActive,
       createdBy: adminId
     });
 

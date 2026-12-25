@@ -22,6 +22,11 @@ const changePassword = async (passwordData) => {
   return response.data;
 };
 
+const updateProfile = async (profileData) => {
+  const response = await api.patch("/auth/profile", profileData);
+  return response.data;
+};
+
 const logout = async () => {
   const response = await api.post("/auth/logout");
   return response.data;
@@ -32,6 +37,7 @@ const authService = {
   register,
   getCurrentUser,
   changePassword,
+  updateProfile,
   logout
 };
 

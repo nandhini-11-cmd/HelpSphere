@@ -112,8 +112,62 @@ const changePassword = async (userId, currentPassword, newPassword) => {
   };
 };
 
+// Update permitted profile fields for the authenticated user.
+const updateProfile = async (userId, profileData) => {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new ApiError(404, "User account not found");
+  }
+
+  const {
+    fullName,
+    department,
+    specialization,
+    specializationDetails
+  } = profileData;
+
+  user.fullName = fullName;
+
+  if (
+    ["employee", "technician"].includes(user.role) &&
+    department !== undefined
+  ) {
+    user.department = department;
+  }
+
+  if (user.role === "technician") {
+    if (specialization !== undefined) {
+      user.specialization = specialization;
+    }
+
+    if (specialization !== undefined) {
+      user.specializationDetails =
+        specialization === "Other"
+          ? specializationDetails
+          : null;
+    }
+  }
+
+  await user.save();
+
+  return {
+    id: user._id,
+    fullName: user.fullName,
+    email: user.email,
+    employeeId: user.employeeId,
+    department: user.department,
+    specialization: user.specialization,
+    specializationDetails: user.specializationDetails,
+    role: user.role,
+    status: user.status,
+    mustChangePassword: user.mustChangePassword
+  };
+};
+
 export {
   registerEmployee,
   loginUser,
-  changePassword
+  changePassword,
+  updateProfile
 };

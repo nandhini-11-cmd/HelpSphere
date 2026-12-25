@@ -128,12 +128,12 @@ const closeTicketController = asyncHandler(async (req, res) => {
   });
 });
 
-// Employee reopens resolved ticket
+// Employee or admin reopens a closed ticket
 const reopenTicketController = asyncHandler(async (req, res) => {
   const ticket = await reopenTicket(
     req.params.ticketId,
-    req.user.id,
-    req.body.note
+    req.user,
+    req.body.reason
   );
 
   res.status(200).json({

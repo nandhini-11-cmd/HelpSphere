@@ -9,7 +9,8 @@ import {
   ClipboardList,
   Settings,
   X,
-  Headset
+  Headset,
+  Activity
 } from "lucide-react";
 
 const navigationByRole = {
@@ -20,7 +21,9 @@ const navigationByRole = {
     { label: "Users", path: "/admin/users", icon: Users },
     { label: "Categories", path: "/admin/categories", icon: FolderKanban },
     { label: "SLA Management", path: "/admin/sla", icon: Settings },
-    { label: "Analytics", path: "/admin/analytics", icon: ChartNoAxesCombined }
+    { label: "Analytics", path: "/admin/analytics", icon: ChartNoAxesCombined },
+    { label: "Activity Logs", path: "/admin/activity", icon: Activity },
+    { label: "Profile", path: "/admin/profile", icon: Users }
   ],
 
   technician: [

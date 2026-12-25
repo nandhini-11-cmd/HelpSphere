@@ -107,8 +107,66 @@ const changePasswordSchema = Joi.object({
     })
 });
 
+const specializations = [
+  "Hardware Support",
+  "Software Support",
+  "Network Support",
+  "Database Support",
+  "System Administration",
+  "Security Support",
+  "IT Infrastructure",
+  "Other"
+];
+
+const profileSchema = Joi.object({
+  fullName: Joi.string()
+    .trim()
+    .min(3)
+    .max(100)
+    .required()
+    .messages({
+      "string.empty": "Full name is required",
+      "string.min": "Full name must contain at least 3 characters",
+      "string.max": "Full name cannot exceed 100 characters",
+      "any.required": "Full name is required"
+    }),
+
+  department: Joi.string()
+    .trim()
+    .min(2)
+    .max(100)
+    .optional()
+    .messages({
+      "string.empty": "Department is required",
+      "string.min": "Department must contain at least 2 characters",
+      "string.max": "Department cannot exceed 100 characters"
+    }),
+
+  specialization: Joi.string()
+    .valid(...specializations)
+    .optional()
+    .messages({
+      "any.only": "Please select a valid specialization"
+    }),
+
+  specializationDetails: Joi.when("specialization", {
+    is: "Other",
+    then: Joi.string()
+      .trim()
+      .min(3)
+      .max(100)
+      .required()
+      .messages({
+        "string.empty": "Please specify the specialization",
+        "any.required": "Please specify the specialization"
+      }),
+    otherwise: Joi.string().allow("", null).optional()
+  })
+});
+
 export {
   registerSchema,
   loginSchema,
-  changePasswordSchema
+  changePasswordSchema,
+  profileSchema
 };

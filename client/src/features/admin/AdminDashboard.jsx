@@ -73,7 +73,7 @@ const statCards = [
   },
 ];
 
-function AdminDashboard() {
+function AdminDashboard({ analyticsOnly = false }) {
   const { user } = useAuth();
   const { error } = useToast();
 
@@ -103,6 +103,7 @@ function AdminDashboard() {
   }, [error]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchDashboard();
   }, [fetchDashboard]);
 
@@ -254,12 +255,15 @@ function AdminDashboard() {
           </span>
 
           <h1>
-            Welcome back, {user?.fullName?.split(" ")[0] || "Admin"}!
+            {analyticsOnly
+              ? "Analytics"
+              : `Welcome back, ${user?.fullName?.split(" ")[0] || "Admin"}!`}
           </h1>
 
           <p>
-            Monitor support operations, ticket activity and technician
-            performance from one place.
+            {analyticsOnly
+              ? "Analyze support operations, ticket distribution and technician performance."
+              : "Monitor support operations, ticket activity and technician performance from one place."}
           </p>
         </div>
 
@@ -270,7 +274,7 @@ function AdminDashboard() {
           disabled={loading}
         >
           <RefreshCw size={16} />
-          Refresh Dashboard
+          {analyticsOnly ? "Refresh Analytics" : "Refresh Dashboard"}
         </button>
       </div>
 
@@ -417,7 +421,7 @@ function AdminDashboard() {
       </section>
 
       {/* Recent ticket activity */}
-      <section className="admin-panel">
+      {!analyticsOnly && <section className="admin-panel">
         <div className="admin-panel-header">
           <div>
             <h2>Recent Ticket Activity</h2>
@@ -488,7 +492,7 @@ function AdminDashboard() {
             </table>
           </div>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

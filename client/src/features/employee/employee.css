@@ -705,6 +705,31 @@
   background: #dbeafe;
 }
 
+.my-tickets-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.my-tickets-reopen-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.my-tickets-reopen-button:hover {
+  background: #dcfce7;
+}
+
 /* =========================================
    MY TICKETS - EMPTY STATE
 ========================================= */

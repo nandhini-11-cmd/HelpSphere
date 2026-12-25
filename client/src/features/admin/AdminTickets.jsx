@@ -13,16 +13,18 @@ import {
   User,
   Tag,
   Clock,
+  RotateCcw,
 } from "lucide-react";
 
 import ticketService from "../../services/ticketService";
 import adminService from "../../services/adminService";
 import categoryService from "../../services/categoryService";
 import { useToast } from "../../context/ToastContext";
+import ReopenTicketModal from "../../components/common/ReopenTicketModal";
 
 import "./admin-tickets.css";
 
-function AdminTickets() {
+function AdminTickets({ assignmentOnly = false }) {
   const { success, error } = useToast();
 
   const [tickets, setTickets] = useState([]);
@@ -43,6 +45,8 @@ function AdminTickets() {
   const [assignmentTicket, setAssignmentTicket] = useState(null);
   const [selectedTechnicianId, setSelectedTechnicianId] = useState("");
   const [assigning, setAssigning] = useState(false);
+  const [reopenTicket, setReopenTicket] = useState(null);
+  const [reopening, setReopening] = useState(false);
 
   const fetchPageData = async () => {
     try {
@@ -79,6 +83,7 @@ function AdminTickets() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchPageData();
     // Initial page load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,6 +101,10 @@ function AdminTickets() {
       const matchesStatus =
         statusFilter === "all" || ticket.status === statusFilter;
 
+      const matchesAssignmentMode =
+        !assignmentOnly ||
+        ["open", "assigned", "in_progress"].includes(ticket.status);
+
       const matchesPriority =
         priorityFilter === "all" ||
         ticket.priority === priorityFilter;
@@ -110,6 +119,7 @@ function AdminTickets() {
       return (
         matchesSearch &&
         matchesStatus &&
+        matchesAssignmentMode &&
         matchesPriority &&
         matchesCategory
       );
@@ -120,6 +130,7 @@ function AdminTickets() {
     statusFilter,
     priorityFilter,
     categoryFilter,
+    assignmentOnly,
   ]);
 
   const formatDate = (date) => {
@@ -233,6 +244,72 @@ function AdminTickets() {
     }
   };
 
+  const handleReopenTicket = async (reason) => {
+    if (!reopenTicket) return;
+
+    const ticketId = reopenTicket._id;
+
+    try {
+      setReopening(true);
+
+      const response = await ticketService.reopenTicket(
+        ticketId,
+        reason
+      );
+
+      const reopenedTicket = response?.data?.ticket;
+
+      if (reopenedTicket) {
+        setTickets((currentTickets) =>
+          currentTickets.map((ticket) =>
+            ticket._id === ticketId
+              ? {
+                  ...ticket,
+                  status: reopenedTicket.status,
+                  reopenedAt: reopenedTicket.reopenedAt,
+                  closedAt: null,
+                  resolutionNotes: null,
+                }
+              : ticket
+          )
+        );
+
+        setSelectedTicket((currentTicket) =>
+          currentTicket?._id === ticketId
+            ? {
+                ...currentTicket,
+                status: reopenedTicket.status,
+                reopenedAt: reopenedTicket.reopenedAt,
+                closedAt: null,
+                resolutionNotes: null,
+              }
+            : currentTicket
+        );
+      }
+
+      setReopenTicket(null);
+      success("Ticket reopened successfully.");
+
+      await fetchPageData();
+
+      if (selectedTicket?._id === ticketId) {
+        const detailsResponse =
+          await ticketService.getTicketById(ticketId);
+
+        setSelectedTicket(
+          detailsResponse?.data?.ticket || null
+        );
+      }
+    } catch (err) {
+      error(
+        err.response?.data?.message ||
+          "Unable to reopen ticket."
+      );
+    } finally {
+      setReopening(false);
+    }
+  };
+
   const clearFilters = () => {
     setSearchTerm("");
     setStatusFilter("all");
@@ -272,9 +349,13 @@ function AdminTickets() {
           <span className="admin-tickets-eyebrow">
             ADMIN WORKSPACE
           </span>
-          <h1>All Tickets</h1>
+          <h1>
+            {assignmentOnly ? "Ticket Assignments" : "All Tickets"}
+          </h1>
           <p>
-            View, monitor and manage support tickets across the system.
+            {assignmentOnly
+              ? "Review unassigned and active tickets and manage technician assignments."
+              : "View, monitor and manage support tickets across the system."}
           </p>
         </div>
 
@@ -471,6 +552,17 @@ function AdminTickets() {
                             <UserPlus size={16} />
                           </button>
                         )}
+
+                        {ticket.status === "closed" && (
+                          <button
+                            type="button"
+                            className="admin-ticket-action-reopen"
+                            title="Reopen ticket"
+                            onClick={() => setReopenTicket(ticket)}
+                          >
+                            <RotateCcw size={16} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -590,6 +682,30 @@ function AdminTickets() {
                   </div>
                 )}
 
+                {selectedTicket?.statusHistory?.length > 0 && (
+                  <div className="admin-ticket-status-history">
+                    <h4>Ticket Activity</h4>
+
+                    <div>
+                      {[...selectedTicket.statusHistory]
+                        .reverse()
+                        .map((history, index) => (
+                          <div
+                            key={`${history._id || history.status}-${index}`}
+                          >
+                            <strong>{formatStatus(history.status)}</strong>
+                            <p>{history.note || "Ticket status updated"}</p>
+                            <small>
+                              {history.changedBy?.fullName || "System"}
+                              {" · "}
+                              {formatDate(history.changedAt)}
+                            </small>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="admin-ticket-detail-footer">
                   <button
                     type="button"
@@ -614,12 +730,33 @@ function AdminTickets() {
                         : "Assign Technician"}
                     </button>
                   )}
+
+                  {selectedTicket?.status === "closed" && (
+                    <button
+                      type="button"
+                      className="admin-ticket-modal-primary"
+                      onClick={() =>
+                        setReopenTicket(selectedTicket)
+                      }
+                    >
+                      <RotateCcw size={16} />
+                      Reopen Ticket
+                    </button>
+                  )}
                 </div>
               </div>
             )}
           </div>
         </div>
       )}
+
+      <ReopenTicketModal
+        ticket={reopenTicket}
+        open={Boolean(reopenTicket)}
+        loading={reopening}
+        onClose={() => setReopenTicket(null)}
+        onConfirm={handleReopenTicket}
+      />
 
       {/* Assignment modal */}
       {assignmentTicket && (

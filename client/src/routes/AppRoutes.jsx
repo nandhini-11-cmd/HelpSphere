@@ -25,6 +25,14 @@ import RoleRoute from "./RoleRoute";
 import ForcePasswordChangeRoute from "./ForcePasswordChangeRoute";
 import AssignedTickets from "../features/technician/AssignedTickets";
 import TechnicianTicketDetails from "../features/technician/TechnicianTicketDetails";
+import EmployeeProfile from "../features/employee/EmployeeProfile";
+import TechnicianProfile from "../features/technician/TechnicianProfile";
+import AdminProfile from "../features/admin/AdminProfile";
+import Assignments from "../features/admin/Assignments";
+import CategoryManagement from "../features/admin/CategoryManagement";
+import SLAManagement from "../features/admin/SLAManagement";
+import Analytics from "../features/admin/Analytics";
+import ActivityLog from "../features/admin/ActivityLog";
 // Temporary pages – actual modules will be added next.
 function ComingSoon({ title }) {
   return (
@@ -122,24 +130,34 @@ function AppRoutes() {
 
                 <Route
                   path="/admin/assignments"
-                  element={<ComingSoon title="Assignments" />}
+                  element={<Assignments />}
                 />
 
                 <Route path="/admin/users" element={<AdminUsers />} />
 
                 <Route
                   path="/admin/categories"
-                  element={<ComingSoon title="Category Management" />}
+                  element={<CategoryManagement />}
                 />
 
                 <Route
                   path="/admin/sla"
-                  element={<ComingSoon title="SLA Management" />}
+                  element={<SLAManagement />}
                 />
 
                 <Route
                   path="/admin/analytics"
-                  element={<ComingSoon title="Analytics" />}
+                  element={<Analytics />}
+                />
+
+                <Route
+                  path="/admin/profile"
+                  element={<AdminProfile />}
+                />
+
+                <Route
+                  path="/admin/activity"
+                  element={<ActivityLog />}
                 />
               </Route>
 
@@ -161,7 +179,7 @@ function AppRoutes() {
 
                 <Route
                   path="/technician/profile"
-                  element={<ComingSoon title="Technician Profile" />}
+                  element={<TechnicianProfile />}
                 />
               </Route>
 
@@ -188,7 +206,7 @@ function AppRoutes() {
 
                 <Route
                   path="/employee/profile"
-                  element={<ComingSoon title="Employee Profile" />}
+                  element={<EmployeeProfile />}
                 />
               </Route>
 

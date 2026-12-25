@@ -432,64 +432,163 @@ const closeTicket = async (ticketId, employeeId, note = "") => {
   return ticket;
 };
 
-// Employee reopens resolved ticket
-const reopenTicket = async (ticketId, employeeId, note) => {
+// Employee or admin reopens a closed ticket.
+const reopenTicket = async (ticketId, user, reason) => {
   const ticket = await Ticket.findById(ticketId);
 
   if (!ticket) {
     throw new ApiError(404, "Ticket not found");
   }
 
-  if (ticket.createdBy.toString() !== employeeId) {
-    throw new ApiError(403, "You cannot reopen another employee's ticket");
+  if (!["employee", "admin"].includes(user.role)) {
+    throw new ApiError(
+      403,
+      "You do not have permission to reopen tickets"
+    );
   }
 
-  if (ticket.status !== "resolved") {
-    throw new ApiError(400, "Only resolved tickets can be reopened");
+  if (
+    user.role === "employee" &&
+    ticket.createdBy.toString() !== user.id
+  ) {
+    throw new ApiError(
+      403,
+      "You cannot reopen another employee's ticket"
+    );
   }
 
-  // Start a fresh resolution SLA cycle.
+  if (ticket.status !== "closed") {
+    throw new ApiError(
+      400,
+      "Only closed tickets can be reopened"
+    );
+  }
+
+  // Keep the previous technician assignment only when it is still valid.
+  const assignedTechnician = ticket.assignedTo
+    ? await User.findOne({
+        _id: ticket.assignedTo,
+        role: "technician",
+        status: "active"
+      }).select("_id")
+    : null;
+
+  const newStatus = assignedTechnician ? "assigned" : "open";
+  const reopenedAt = new Date();
+
+  // Start a fresh resolution SLA cycle while retaining previous cycles.
   await restartResolutionSLA(ticket);
 
-  ticket.status = "assigned";
-  ticket.resolvedAt = null;
-  ticket.resolutionNotes = null;
-  ticket.reopenedAt = new Date();
+  const reopenNote =
+    `Ticket reopened by ${user.fullName} (${user.role}). ` +
+    `Reason: ${reason}`;
 
-  ticket.statusHistory.push({
-    status: "assigned",
-    changedBy: employeeId,
-    note: `Ticket reopened: ${note}`
-  });
+  const ownershipFilter =
+    user.role === "employee"
+      ? { createdBy: user.id }
+      : {};
 
-  await ticket.save();
+  // Atomically ensure the ticket is still closed before appending history.
+  const reopenedTicket = await Ticket.findOneAndUpdate(
+    {
+      _id: ticketId,
+      status: "closed",
+      ...ownershipFilter
+    },
+    {
+      $set: {
+        status: newStatus,
+        assignedTo: assignedTechnician
+          ? ticket.assignedTo
+          : null,
+        assignedBy: assignedTechnician
+          ? ticket.assignedBy
+          : null,
+        assignedAt: assignedTechnician
+          ? ticket.assignedAt
+          : null,
+        resolvedAt: null,
+        resolutionNotes: null,
+        closedAt: null,
+        reopenedAt,
+        sla: ticket.sla
+      },
+      $push: {
+        statusHistory: {
+          status: newStatus,
+          changedBy: user.id,
+          note: reopenNote,
+          changedAt: reopenedAt
+        }
+      }
+    },
+    {
+      new: true,
+      runValidators: true
+    }
+  );
+
+  if (!reopenedTicket) {
+    throw new ApiError(
+      409,
+      "This ticket was already reopened or is no longer closed"
+    );
+  }
 
   // Record ticket reopening activity.
   await createActivity({
-    actor: employeeId,
-    ticket: ticket._id,
+    actor: user.id,
+    ticket: reopenedTicket._id,
     action: "ticket_reopened",
-    description: `Ticket ${ticket.ticketNumber} was reopened by the employee`,
+    description:
+      `Ticket ${reopenedTicket.ticketNumber} was reopened by ` +
+      `${user.fullName} (${user.role})`,
     metadata: {
-      previousStatus: "resolved",
-      newStatus: "assigned",
-      reopenReason: note
+      previousStatus: "closed",
+      newStatus,
+      reopenReason: reason,
+      reopenedByRole: user.role
     }
   });
 
-  // Notify the assigned technician.
+  const notificationRecipients = [];
+
+  if (assignedTechnician) {
+    notificationRecipients.push(reopenedTicket.assignedTo);
+  }
+
+  if (user.role === "admin") {
+    notificationRecipients.push(reopenedTicket.createdBy);
+  }
+
+  // Notify the assigned technician and employee when applicable.
   await sendNotificationSafely(() =>
     createNotifications({
-      recipientIds: [ticket.assignedTo],
-      actor: employeeId,
-      ticket: ticket._id,
+      recipientIds: notificationRecipients,
+      actor: user.id,
+      ticket: reopenedTicket._id,
       type: "ticket_reopened",
       title: "Ticket reopened",
-      message: `Ticket ${ticket.ticketNumber} has been reopened by the employee.`
+      message:
+        `Ticket ${reopenedTicket.ticketNumber} has been reopened by ` +
+        `${user.fullName} (${user.role}).`
     })
   );
 
-  return ticket;
+  // Notify administrators when an employee reopens a ticket.
+  await sendNotificationSafely(() =>
+    notifyAdmins({
+      actor: user.id,
+      ticket: reopenedTicket._id,
+      type: "ticket_reopened",
+      title: "Ticket reopened",
+      message:
+        `Ticket ${reopenedTicket.ticketNumber} was reopened by ` +
+        `${user.fullName} (${user.role}).`
+    })
+  );
+
+  return reopenedTicket;
 };
 
 export {

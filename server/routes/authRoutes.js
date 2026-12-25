@@ -5,6 +5,7 @@ import {
   register,
   login,
   updatePassword,
+  updateProfileDetails,
   logout,
   getCurrentUser
 } from "../controllers/authController.js";
@@ -12,7 +13,8 @@ import {
 import {
   registerSchema,
   loginSchema,
-  changePasswordSchema
+  changePasswordSchema,
+  profileSchema
 } from "../validators/authValidator.js";
 
 const router = express.Router();
@@ -49,6 +51,13 @@ router.put(
   protect,
   validate(changePasswordSchema),
   updatePassword
+);
+
+router.patch(
+  "/profile",
+  protect,
+  validate(profileSchema),
+  updateProfileDetails
 );
 
 router.post("/logout", protect, logout);

@@ -1,4 +1,5 @@
 import { AuthProvider } from "./context/AuthContext";
+import { NotificationProvider } from "./context/NotificationContext";
 import { ToastProvider } from "./context/ToastContext";
 
 import ToastContainer from "./components/common/ToastContainer";
@@ -8,8 +9,10 @@ function App() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <ToastContainer />
-        <AppRoutes />
+        <NotificationProvider>
+          <ToastContainer />
+          <AppRoutes />
+        </NotificationProvider>
       </AuthProvider>
     </ToastProvider>
   );

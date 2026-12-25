@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
+import { ErrorMessage, Field, Form, Formik } from "formik";
 import {
   Search,
   RefreshCw,
@@ -12,11 +13,12 @@ import {
   X,
   AlertCircle,
   Filter,
-  RotateCcw,
+  UserPlus,
 } from "lucide-react";
 
 import adminService from "../../services/adminService";
 import { useToast } from "../../context/ToastContext";
+import { technicianSchema } from "../../validation/authSchema";
 
 import "./admin-users.css";
 
@@ -37,6 +39,11 @@ function AdminUsers() {
   const [resetResult, setResetResult] = useState(null);
   const [copied, setCopied] = useState(false);
 
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createResult, setCreateResult] = useState(null);
+  const [createCopied, setCreateCopied] = useState(false);
+
   const fetchUsers = async () => {
     try {
       setLoading(true);
@@ -56,6 +63,7 @@ function AdminUsers() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchUsers();
     // Initial page load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -158,6 +166,55 @@ function AdminUsers() {
     }
   };
 
+  const closeCreateModal = () => {
+    if (!creating) {
+      setCreateModalOpen(false);
+    }
+  };
+
+  const handleCreateTechnician = async (
+    values,
+    { setSubmitting, resetForm }
+  ) => {
+    try {
+      setCreating(true);
+
+      const response = await adminService.createTechnician({
+        fullName: values.fullName,
+        email: values.email,
+        employeeId: values.employeeId,
+        department: values.department,
+        specialization: values.specialization,
+        specializationDetails: values.specializationDetails,
+      });
+
+      const result = response?.data;
+
+      if (!result?.technician || !result?.temporaryPassword) {
+        throw new Error(
+          "Technician was created, but account details were not returned."
+        );
+      }
+
+      setCreateModalOpen(false);
+      setCreateResult(result);
+      setCreateCopied(false);
+      resetForm();
+
+      success("Technician account created successfully.");
+      await fetchUsers();
+    } catch (err) {
+      error(
+        err.response?.data?.message ||
+          err.message ||
+          "Unable to create technician account."
+      );
+    } finally {
+      setCreating(false);
+      setSubmitting(false);
+    }
+  };
+
   const handleCopyPassword = async () => {
     if (!resetResult?.temporaryPassword) return;
 
@@ -167,6 +224,20 @@ function AdminUsers() {
       );
 
       setCopied(true);
+      success("Temporary password copied.");
+    } catch {
+      error("Unable to copy password. Please copy it manually.");
+    }
+  };
+
+  const handleCopyCreatedPassword = async () => {
+    if (!createResult?.temporaryPassword) return;
+
+    try {
+      await navigator.clipboard.writeText(
+        createResult.temporaryPassword
+      );
+      setCreateCopied(true);
       success("Temporary password copied.");
     } catch {
       error("Unable to copy password. Please copy it manually.");
@@ -223,14 +294,25 @@ function AdminUsers() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="admin-users-refresh"
-          onClick={fetchUsers}
-        >
-          <RefreshCw size={16} />
-          Refresh
-        </button>
+        <div className="admin-users-heading-actions">
+          <button
+            type="button"
+            className="admin-users-create"
+            onClick={() => setCreateModalOpen(true)}
+          >
+            <UserPlus size={16} />
+            Create Technician
+          </button>
+
+          <button
+            type="button"
+            className="admin-users-refresh"
+            onClick={fetchUsers}
+          >
+            <RefreshCw size={16} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Summary */}
@@ -403,6 +485,259 @@ function AdminUsers() {
           </div>
         )}
       </section>
+
+      {/* Create technician modal */}
+      {createModalOpen && (
+        <div
+          className="admin-users-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeCreateModal();
+            }
+          }}
+        >
+          <div className="admin-users-modal admin-users-create-modal">
+            <div className="admin-users-modal-header">
+              <div>
+                <span>NEW TECHNICIAN ACCOUNT</span>
+                <h2>Create Technician</h2>
+              </div>
+
+              <button
+                type="button"
+                disabled={creating}
+                onClick={closeCreateModal}
+                aria-label="Close technician form"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <Formik
+              initialValues={{
+                fullName: "",
+                email: "",
+                employeeId: "",
+                department: "",
+                specialization: "",
+                specializationDetails: "",
+              }}
+              validationSchema={technicianSchema}
+              onSubmit={handleCreateTechnician}
+            >
+              {({ isSubmitting, values }) => (
+                <Form>
+                  <div className="admin-users-modal-body">
+                    <div className="admin-users-create-form">
+                      <div className="admin-users-create-field">
+                        <label htmlFor="technician-fullName">Full Name</label>
+                        <Field
+                          id="technician-fullName"
+                          name="fullName"
+                          placeholder="Enter full name"
+                        />
+                        <ErrorMessage
+                          name="fullName"
+                          component="span"
+                          className="admin-users-field-error"
+                        />
+                      </div>
+
+                      <div className="admin-users-create-field">
+                        <label htmlFor="technician-email">Email Address</label>
+                        <Field
+                          id="technician-email"
+                          name="email"
+                          type="email"
+                          placeholder="technician@helpsphere.com"
+                        />
+                        <ErrorMessage
+                          name="email"
+                          component="span"
+                          className="admin-users-field-error"
+                        />
+                      </div>
+
+                      <div className="admin-users-create-field">
+                        <label htmlFor="technician-employeeId">
+                          Employee ID
+                        </label>
+                        <Field
+                          id="technician-employeeId"
+                          name="employeeId"
+                          placeholder="TECH-001"
+                        />
+                        <ErrorMessage
+                          name="employeeId"
+                          component="span"
+                          className="admin-users-field-error"
+                        />
+                      </div>
+
+                      <div className="admin-users-create-field">
+                        <label htmlFor="technician-department">
+                          Department
+                        </label>
+                        <Field
+                          id="technician-department"
+                          name="department"
+                          placeholder="IT Support"
+                        />
+                        <ErrorMessage
+                          name="department"
+                          component="span"
+                          className="admin-users-field-error"
+                        />
+                      </div>
+
+                      <div className="admin-users-create-field">
+                        <label htmlFor="technician-specialization">
+                          Specialization
+                        </label>
+                        <Field
+                          as="select"
+                          id="technician-specialization"
+                          name="specialization"
+                        >
+                          <option value="">Select specialization</option>
+                          <option>Hardware Support</option>
+                          <option>Software Support</option>
+                          <option>Network Support</option>
+                          <option>Database Support</option>
+                          <option>System Administration</option>
+                          <option>Security Support</option>
+                          <option>IT Infrastructure</option>
+                          <option>Other</option>
+                        </Field>
+                        <ErrorMessage
+                          name="specialization"
+                          component="span"
+                          className="admin-users-field-error"
+                        />
+                      </div>
+
+                      {values.specialization === "Other" && (
+                        <div className="admin-users-create-field">
+                          <label htmlFor="technician-specializationDetails">
+                            Specialization Details
+                          </label>
+                          <Field
+                            id="technician-specializationDetails"
+                            name="specializationDetails"
+                            placeholder="Specify the specialization"
+                          />
+                          <ErrorMessage
+                            name="specializationDetails"
+                            component="span"
+                            className="admin-users-field-error"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="admin-users-info-message">
+                      A secure temporary password will be generated. The
+                      technician must change it after the first login.
+                    </div>
+
+                    <div className="admin-users-modal-footer">
+                      <button
+                        type="button"
+                        className="admin-users-secondary-button"
+                        disabled={creating || isSubmitting}
+                        onClick={closeCreateModal}
+                      >
+                        Cancel
+                      </button>
+
+                      <button
+                        type="submit"
+                        className="admin-users-primary-button"
+                        disabled={creating || isSubmitting}
+                      >
+                        {creating ? (
+                          <>
+                            <span className="admin-users-button-spinner" />
+                            Creating...
+                          </>
+                        ) : (
+                          <>
+                            <UserPlus size={16} />
+                            Create Technician
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </div>
+        </div>
+      )}
+
+      {/* Created technician password result */}
+      {createResult && (
+        <div className="admin-users-modal-overlay">
+          <div className="admin-users-modal admin-users-password-modal">
+            <div className="admin-users-modal-header">
+              <div>
+                <span>TECHNICIAN CREATED</span>
+                <h2>Temporary Password</h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCreateResult(null)}
+                aria-label="Close technician details"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="admin-users-modal-body">
+              <div className="admin-users-success-icon">
+                <Check size={25} />
+              </div>
+
+              <p className="admin-users-password-description">
+                <strong>{createResult.technician?.fullName}</strong> was
+                created successfully.
+              </p>
+
+              <label className="admin-users-password-label">
+                Temporary password
+              </label>
+
+              <div className="admin-users-password-box">
+                <code>{createResult.temporaryPassword}</code>
+                <button
+                  type="button"
+                  onClick={handleCopyCreatedPassword}
+                >
+                  {createCopied ? <Check size={17} /> : <Copy size={17} />}
+                  {createCopied ? "Copied" : "Copy"}
+                </button>
+              </div>
+
+              <div className="admin-users-info-message">
+                Share this password securely. It will not be displayed
+                again after closing this window.
+              </div>
+
+              <div className="admin-users-modal-footer">
+                <button
+                  type="button"
+                  className="admin-users-primary-button"
+                  onClick={() => setCreateResult(null)}
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Reset confirmation modal */}
       {selectedTechnician && (

@@ -110,9 +110,9 @@ const closeTicketSchema = Joi.object({
     .optional()
 });
 
-// Employee reopens a resolved ticket
+// Employee or admin reopens a closed ticket
 const reopenTicketSchema = Joi.object({
-  note: Joi.string()
+  reason: Joi.string()
     .trim()
     .min(5)
     .max(500)

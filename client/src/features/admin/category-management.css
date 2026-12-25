@@ -1,0 +1,369 @@
+.category-management-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+.category-management-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 25px 27px;
+  background: linear-gradient(120deg, #eff6ff, #f8fbff);
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+}
+
+.category-management-heading span {
+  display: block;
+  margin-bottom: 8px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.category-management-heading h1 {
+  margin: 0 0 7px;
+  color: #1e293b;
+  font-size: 25px;
+}
+
+.category-management-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.category-management-heading > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  color: #fff;
+  background: #2563eb;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.category-management-panel {
+  padding: 21px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.category-management-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.category-management-panel-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.category-management-panel-heading svg {
+  color: #2563eb;
+}
+
+.category-management-panel-heading h2 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 16px;
+}
+
+.category-management-panel-heading span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.category-management-table-wrapper {
+  overflow-x: auto;
+}
+
+.category-management-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.category-management-table th {
+  padding: 12px;
+  color: #64748b;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.category-management-table td {
+  padding: 13px 12px;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 12px;
+}
+
+.category-management-status {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.category-management-status.active {
+  color: #15803d;
+  background: #f0fdf4;
+}
+
+.category-management-status.inactive {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.category-management-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  color: #2563eb;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.category-management-empty,
+.category-management-page-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  gap: 10px;
+  color: #64748b;
+  text-align: center;
+}
+
+.category-management-empty h3,
+.category-management-page-status h2 {
+  margin: 0;
+  color: #1e293b;
+}
+
+.category-management-empty p,
+.category-management-page-status p {
+  margin: 0;
+}
+
+.category-management-error {
+  color: #dc2626;
+}
+
+.category-management-page-status button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px;
+  color: #fff;
+  background: #2563eb;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.category-management-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: category-spin 0.8s linear infinite;
+}
+
+@keyframes category-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.category-management-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.48);
+}
+
+.category-management-modal {
+  width: 100%;
+  max-width: 520px;
+  background: #fff;
+  border-radius: 14px;
+}
+
+.category-management-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 23px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.category-management-modal-header span {
+  color: #2563eb;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.category-management-modal-header h2 {
+  margin: 5px 0 0;
+  color: #1e293b;
+  font-size: 18px;
+}
+
+.category-management-modal-header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: #64748b;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.category-management-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 23px;
+}
+
+.category-management-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.category-management-field label {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.category-management-field input,
+.category-management-field textarea {
+  width: 100%;
+  padding: 11px;
+  color: #334155;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.category-management-field-error {
+  color: #dc2626;
+  font-size: 10px;
+}
+
+.category-management-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #334155;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.category-management-checkbox input {
+  position: absolute;
+  opacity: 0;
+}
+
+.category-management-checkbox span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  color: transparent;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+}
+
+.category-management-checkbox input:checked + span {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.category-management-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 7px;
+}
+
+.category-management-secondary,
+.category-management-primary {
+  padding: 10px 15px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.category-management-secondary {
+  color: #475569;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+}
+
+.category-management-primary {
+  color: #fff;
+  background: #2563eb;
+  border: 1px solid #2563eb;
+}
+
+@media (max-width: 650px) {
+  .category-management-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .category-management-heading > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .category-management-modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .category-management-modal-footer button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,231 @@
+.activity-log-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+.activity-log-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 25px 27px;
+  background: linear-gradient(120deg, #eff6ff, #f8fbff);
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+}
+
+.activity-log-heading span {
+  display: block;
+  margin-bottom: 8px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.activity-log-heading h1 {
+  margin: 0 0 7px;
+  color: #1e293b;
+  font-size: 25px;
+}
+
+.activity-log-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.activity-log-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  color: #fff;
+  background: #2563eb;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.activity-log-panel {
+  padding: 21px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.activity-log-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.activity-log-toolbar > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.activity-log-toolbar svg {
+  color: #2563eb;
+}
+
+.activity-log-toolbar h2 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 16px;
+}
+
+.activity-log-toolbar select {
+  height: 40px;
+  padding: 0 11px;
+  color: #475569;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.activity-log-table-wrapper {
+  overflow-x: auto;
+}
+
+.activity-log-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.activity-log-table th {
+  padding: 12px;
+  color: #64748b;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.activity-log-table td {
+  padding: 13px 12px;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 12px;
+}
+
+.activity-log-action {
+  display: inline-flex;
+  padding: 5px 9px;
+  color: #2563eb;
+  background: #eff6ff;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.activity-log-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.activity-log-pagination button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  color: #475569;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.activity-log-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.activity-log-pagination span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.activity-log-empty,
+.activity-log-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  gap: 10px;
+  color: #64748b;
+  text-align: center;
+}
+
+.activity-log-status h2 {
+  margin: 0;
+  color: #1e293b;
+}
+
+.activity-log-status p {
+  margin: 0;
+}
+
+.activity-log-error {
+  color: #dc2626;
+}
+
+.activity-log-status button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px;
+  color: #fff;
+  background: #2563eb;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.activity-log-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: activity-spin 0.8s linear infinite;
+}
+
+@keyframes activity-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .activity-log-heading,
+  .activity-log-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .activity-log-heading button,
+  .activity-log-toolbar select {
+    width: 100%;
+  }
+
+  .activity-log-pagination {
+    flex-direction: column;
+  }
+}

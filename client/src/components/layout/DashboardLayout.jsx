@@ -20,9 +20,7 @@ const pageTitles = {
 
 function DashboardLayout({
   user,
-  unreadCount = 0,
-  onLogout,
-  onNotificationClick
+  onLogout
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -51,9 +49,7 @@ function DashboardLayout({
         <Navbar
           user={user}
           pageTitle={pageTitle}
-          unreadCount={unreadCount}
           onMenuClick={() => setSidebarOpen(true)}
-          onNotificationClick={onNotificationClick}
           onLogout={onLogout}
         />
 

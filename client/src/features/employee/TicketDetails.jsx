@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import {
   ArrowLeft,
@@ -13,8 +13,6 @@ import {
   Send,
   Paperclip,
   FileText,
-  Image as ImageIcon,
-  Download,
   ExternalLink,
   CheckCircle,
   RotateCcw,
@@ -27,6 +25,7 @@ import {
 import ticketService from "../../services/ticketService";
 import commentService from "../../services/commentService";
 import attachmentService from "../../services/attachmentService";
+import ReopenTicketModal from "../../components/common/ReopenTicketModal";
 
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -73,7 +72,6 @@ const formatFileSize = (bytes) => {
 
 function TicketDetails() {
   const { ticketId } = useParams();
-  const navigate = useNavigate();
 
   const { user } = useAuth();
   const { success, error, warning } = useToast();
@@ -89,6 +87,8 @@ function TicketDetails() {
   const [commentSubmitting, setCommentSubmitting] = useState(false);
 
   const [actionLoading, setActionLoading] = useState(false);
+  const [reopenModalOpen, setReopenModalOpen] = useState(false);
+  const [reopenLoading, setReopenLoading] = useState(false);
 
   const loadTicketDetails = useCallback(async () => {
     try {
@@ -131,6 +131,7 @@ function TicketDetails() {
   }, [ticketId, error]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadTicketDetails();
   }, [loadTicketDetails]);
 
@@ -195,26 +196,35 @@ function TicketDetails() {
     }
   };
 
-  const handleReopenTicket = async () => {
-    const note = window.prompt(
-      "Please enter the reason for reopening this ticket:"
-    );
-
-    if (note === null) return;
-
-    if (!note.trim()) {
-      warning("Please provide a reason to reopen the ticket.");
-      return;
-    }
-
+  const handleReopenTicket = async (reason) => {
     try {
-      setActionLoading(true);
+      setReopenLoading(true);
 
-      await ticketService.reopenTicket(
+      const response = await ticketService.reopenTicket(
         ticketId,
-        note.trim()
+        reason
       );
 
+      const reopenedTicket = response?.data?.ticket;
+
+      if (reopenedTicket) {
+        setTicket((currentTicket) => ({
+          ...currentTicket,
+          status: reopenedTicket.status,
+          assignedTo: reopenedTicket.assignedTo
+            ? currentTicket?.assignedTo
+            : null,
+          resolvedAt: null,
+          resolutionNotes: null,
+          closedAt: null,
+          reopenedAt: reopenedTicket.reopenedAt,
+          statusHistory:
+            reopenedTicket.statusHistory ||
+            currentTicket?.statusHistory,
+        }));
+      }
+
+      setReopenModalOpen(false);
       success("Ticket reopened successfully.");
 
       await loadTicketDetails();
@@ -224,7 +234,7 @@ function TicketDetails() {
           "Unable to reopen ticket."
       );
     } finally {
-      setActionLoading(false);
+      setReopenLoading(false);
     }
   };
 
@@ -266,7 +276,7 @@ function TicketDetails() {
     isEmployee && ticket.status === "resolved";
 
   const canReopen =
-    isEmployee && ticket.status === "resolved";
+    isEmployee && ticket.status === "closed";
 
   return (
     <div className="ticket-details-page">
@@ -357,8 +367,8 @@ function TicketDetails() {
             <button
               type="button"
               className="ticket-action-reopen"
-              onClick={handleReopenTicket}
-              disabled={actionLoading}
+              onClick={() => setReopenModalOpen(true)}
+              disabled={actionLoading || reopenLoading}
             >
               <RotateCcw size={16} />
               Reopen Ticket
@@ -634,6 +644,14 @@ function TicketDetails() {
           </div>
         )}
       </section>
+
+      <ReopenTicketModal
+        ticket={ticket}
+        open={reopenModalOpen}
+        loading={reopenLoading}
+        onClose={() => setReopenModalOpen(false)}
+        onConfirm={handleReopenTicket}
+      />
 
     </div>
   );

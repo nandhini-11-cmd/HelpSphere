@@ -2,22 +2,22 @@
 import { useState } from "react";
 import {
   Menu,
-  Bell,
   ChevronDown,
   UserRound,
   LogOut,
   Settings
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import NotificationBell from "../notifications/NotificationBell";
 
 function Navbar({
   user,
   onMenuClick,
-  unreadCount = 0,
-  onNotificationClick,
   onLogout,
   pageTitle = "Dashboard"
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
+  const navigate = useNavigate();
 
   const fullName = user?.fullName || "User";
   const role = user?.role || "employee";
@@ -34,6 +34,11 @@ function Navbar({
   const handleLogout = () => {
     setProfileOpen(false);
     onLogout?.();
+  };
+
+  const handleProfileNavigation = (path) => {
+    setProfileOpen(false);
+    navigate(path);
   };
 
   return (
@@ -55,20 +60,7 @@ function Navbar({
       </div>
 
       <div className="navbar-actions">
-        <button
-          type="button"
-          className="navbar-notification-button"
-          onClick={onNotificationClick}
-          aria-label={`Notifications, ${unreadCount} unread`}
-        >
-          <Bell size={21} />
-
-          {unreadCount > 0 && (
-            <span className="notification-count">
-              {unreadCount > 99 ? "99+" : unreadCount}
-            </span>
-          )}
-        </button>
+        <NotificationBell />
 
         <div className="navbar-profile-wrapper">
           <button
@@ -119,7 +111,9 @@ function Navbar({
                 <button
                   type="button"
                   className="profile-dropdown-item"
-                  onClick={() => setProfileOpen(false)}
+                  onClick={() =>
+                    handleProfileNavigation(`/${role}/profile`)
+                  }
                 >
                   <UserRound size={17} />
                   <span>My Profile</span>
@@ -128,7 +122,9 @@ function Navbar({
                 <button
                   type="button"
                   className="profile-dropdown-item"
-                  onClick={() => setProfileOpen(false)}
+                  onClick={() =>
+                    handleProfileNavigation("/change-password")
+                  }
                 >
                   <Settings size={17} />
                   <span>Account Settings</span>

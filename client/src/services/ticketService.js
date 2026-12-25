@@ -64,9 +64,9 @@ const closeTicket = async (ticketId, note) => {
 };
 
 // Employee: Reopen resolved ticket.
-const reopenTicket = async (ticketId, note) => {
+const reopenTicket = async (ticketId, reason) => {
   const response = await api.patch(`/tickets/${ticketId}/reopen`, {
-    note,
+    reason,
   });
   return response.data;
 };

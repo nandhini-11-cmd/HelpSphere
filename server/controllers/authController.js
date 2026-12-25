@@ -1,7 +1,8 @@
 import {
   registerEmployee,
   loginUser,
-  changePassword
+  changePassword,
+  updateProfile
 } from "../services/authService.js";
 
 import asyncHandler from "../utils/asyncHandler.js";
@@ -58,6 +59,19 @@ const updatePassword = asyncHandler(async (req, res) => {
   });
 });
 
+// Update the authenticated user's permitted profile fields.
+const updateProfileDetails = asyncHandler(async (req, res) => {
+  const user = await updateProfile(req.user.id, req.body);
+
+  res.status(200).json({
+    success: true,
+    message: "Profile updated successfully",
+    data: {
+      user
+    }
+  });
+});
+
 // User logout
 const logout = asyncHandler(async (req, res) => {
   res.clearCookie("token", {
@@ -86,6 +100,7 @@ export {
   register,
   login,
   updatePassword,
+  updateProfileDetails,
   logout,
   getCurrentUser
 };

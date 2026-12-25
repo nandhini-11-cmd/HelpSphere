@@ -24,7 +24,9 @@ const createCategorySchema = Joi.object({
       "string.min": "Description must contain at least 3 characters",
       "string.max": "Description cannot exceed 300 characters",
       "any.required": "Category description is required"
-    })
+    }),
+
+  isActive: Joi.boolean().optional()
 });
 
 // Update category validation

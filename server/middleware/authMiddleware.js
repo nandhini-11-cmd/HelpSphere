@@ -34,7 +34,7 @@ const protect = asyncHandler(async (req, res, next) => {
   }
 
   const user = await User.findById(decoded.id).select(
-    "_id fullName email role status mustChangePassword"
+    "_id fullName email employeeId department specialization specializationDetails role status mustChangePassword"
   );
 
   if (!user) {
@@ -49,7 +49,12 @@ const protect = asyncHandler(async (req, res, next) => {
     id: user._id.toString(),
     fullName: user.fullName,
     email: user.email,
+    employeeId: user.employeeId,
+    department: user.department,
+    specialization: user.specialization,
+    specializationDetails: user.specializationDetails,
     role: user.role,
+    status: user.status,
     mustChangePassword: user.mustChangePassword
   };
 

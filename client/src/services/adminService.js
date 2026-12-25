@@ -11,8 +11,14 @@ const resetTechnicianPassword = async (userId) => {
   return response.data;
 };
 
+const createTechnician = async (technicianData) => {
+  const response = await api.post("/users/technicians", technicianData);
+  return response.data;
+};
+
 const adminService = {
   getAllUsers,
+  createTechnician,
   resetTechnicianPassword,
 };
 

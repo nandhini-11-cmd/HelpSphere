@@ -106,10 +106,10 @@ router.patch(
   closeTicketController
 );
 
-// Employee reopens a resolved ticket
+// Employee or admin reopens a closed ticket
 router.patch(
   "/:ticketId/reopen",
-  authorizeRoles("employee"),
+  authorizeRoles("employee", "admin"),
   validate(reopenTicketSchema),
   reopenTicketController
 );
