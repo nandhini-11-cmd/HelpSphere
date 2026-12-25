@@ -296,23 +296,13 @@ Important scenarios include:
 
 Backend automated test files are organized under the `server/tests` directory.
 
-## 10. Screenshots and Demonstration
 
-Application screenshots can be found in the `screenshots/` directory.
 
-Recommended screens:
-- Login and registration
-- Employee dashboard
-- Admin dashboard
-- Ticket assignment
-- Technician dashboard
-- Ticket details, comments and attachments
+**GitHub Repository:** [https://github.com/nandhini-11-cmd/HelpSphere]
 
-**GitHub Repository:** [Add repository URL]
 
-**Live Demo:** [Add deployed application URL, if available]
 
-## 11. AI-Assisted Development – Code0
+## 10. AI-Assisted Development – Code0
 
 Code0 was used during the assessment activities to assist with understanding, reviewing and validating the HelpSphere application.
 
@@ -325,7 +315,7 @@ The following activities are documented based on actual Code0 sessions:
 
 Code0 suggestions were reviewed against the source code, and application behaviour was independently verified.
 
-## 12. Conclusion
+## 11. Conclusion
 
 HelpSphere demonstrates a practical full-stack MERN application with modular architecture, REST API integration, MongoDB persistence, role-based access control and real-world IT support workflows.
 
